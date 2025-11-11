@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="hero">
+  <h1>📸 Fotos</h1>
+  <h2>Sube imágenes o fotos desde tu cámara</h2>
+  {% if current_user.is_authenticated %}
+    <form action="{{ url_for('photos') }}" method="POST" enctype="multipart/form-data">
+      <input type="file" name="photo" accept="image/*" capture="environment" required />
+      <button type="submit" class="publicar-btn">Subir Foto</button>
+    </form>
+  {% else %}
+    <p><a href="{{ url_for('login') }}">Inicia sesión</a> para subir fotos.</p>
+  {% endif %}
+</div>
+<div class="feed-list" style="display:flex;flex-wrap:wrap;gap:16px;justify-content:center;">
+  {% for photo in photos %}
+    <div class="card" style="min-width:160px;">
+      <span class="card-title"><i class="fas fa-image"></i> Foto</span>
+      <em class="post-author">Por {{ photo.user.nickname }}</em>
+      <div class="card-content"><img src="{{ photo.content }}" alt="Foto" class="post-photo" /></div>
+    </div>
+  {% else %}
+    <p>No hay fotos todavía.</p>
+  {% endfor %}
+</div>
+{% endblock %}
+

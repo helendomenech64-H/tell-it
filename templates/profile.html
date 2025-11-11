@@ -1,0 +1,387 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+.profile-container {
+  max-width: 900px;
+  margin: 60px auto;
+  background: rgba(255,255,255,0.06);
+  border-radius: 16px;
+  padding: 25px 30px;
+  box-shadow: 0 4px 25px rgba(0,0,0,0.2);
+  backdrop-filter: blur(8px);
+}
+
+.profile-header {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+  margin-bottom: 30px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.profile-picture-section img {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #f107a3;
+  box-shadow: 0 0 10px rgba(0,0,0,0.4);
+  transition: all 0.3s ease;
+  filter: blur(6px);
+}
+.profile-picture-section img:not([src=""]) {
+  filter: blur(0);
+}
+.profile-picture-section img:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 15px rgba(241,7,163,0.6);
+}
+
+.profile-info h1 {
+  font-size: 1.8rem;
+  margin: 0;
+  color: #fff;
+}
+.profile-info p {
+  margin: 5px 0;
+  color: #aaa;
+}
+
+/* Botones */
+button, .btn {
+  background: linear-gradient(90deg, #7b2ff7, #f107a3);
+  border: none;
+  color: white;
+  padding: 10px 16px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 600;
+  text-decoration: none;
+  display: inline-block;
+  transition: opacity 0.2s;
+}
+button:hover, .btn:hover { opacity: 0.8; }
+
+/* Secciones */
+.section { margin-top: 35px; }
+.section h2 {
+  color: #fff;
+  border-left: 4px solid #f107a3;
+  padding-left: 10px;
+  margin-bottom: 15px;
+}
+
+/* Tarjetas */
+.card {
+  background: rgba(255,255,255,0.08);
+  border-radius: 12px;
+  padding: 15px;
+  margin-bottom: 15px;
+}
+.card-content img {
+  max-width: 100%;
+  border-radius: 10px;
+  margin-top: 10px;
+  transition: transform 0.3s ease, box-shadow 0.3s ease, filter 0.5s ease;
+  filter: blur(6px);
+}
+.card-content img:not([src=""]) {
+  filter: blur(0);
+}
+.card-content img:hover {
+  transform: scale(1.03);
+  box-shadow: 0 8px 25px rgba(241,7,163,0.4);
+}
+
+small {
+  color: #bbb;
+  font-size: 0.9em;
+}
+
+/* 🎨 Vista previa color */
+.color-preview {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  display: inline-block;
+  margin-left: 10px;
+  vertical-align: middle;
+  box-shadow: 0 0 10px rgba(255,255,255,0.5);
+  transition: background 0.4s ease, transform 0.4s ease;
+}
+.color-preview:hover { transform: scale(1.15); }
+
+a { color: #f107a3; text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+@keyframes gradientMove {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@media (max-width: 700px) {
+  .profile-header { flex-direction: column; text-align: center; }
+}
+</style>
+
+<div class="profile-container">
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-messages" style="margin: 20px auto; text-align: center;">
+      {% for category, message in messages %}
+        <div style="
+          background-color: {% if category == 'success' %}#d1ffd8{% elif category == 'warning' %}#fff3cd{% else %}#f8d7da{% endif %};
+          border: 1px solid {% if category == 'success' %}#28a745{% elif category == 'warning' %}#ffc107{% else %}#dc3545{% endif %};
+          color: #333; padding: 10px; border-radius: 8px; margin-bottom: 10px; display:inline-block;">
+          {{ message }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+  <!-- 👤 Cabecera -->
+  <div class="profile-header">
+    <div class="profile-picture-section">
+      <img id="profile-img-preview"
+           src="{{ url_for('static', filename=user.profile_picture) }}"
+           alt="Foto de perfil"
+           loading="lazy">
+
+      <!-- 📸 Cambiar foto -->
+      <form action="{{ url_for('update_profile') }}" method="POST" enctype="multipart/form-data" style="margin-top:10px;">
+        <input type="file" id="profile_picture" name="profile_picture" accept="image/*" capture="user" style="margin-bottom:10px;">
+        <button type="submit">Actualizar foto</button>
+      </form>
+    </div>
+
+    <div class="profile-info">
+      <h1>{{ user.nickname }}</h1>
+      <p>Publicaciones: {{ posts|length }}</p>
+      <p>Seguidores: {{ accomplices|length }} | Siguiendo: {{ companions|length }}</p>
+
+      <!-- 🎨 Personalizar tema -->
+      <form action="{{ url_for('change_theme') }}" method="POST" class="profile-theme-form" id="themeForm">
+        <label>🎨 Tema:</label>
+        <select name="theme_color" id="theme_color">
+          <option value="gradient" {% if user.theme_color == 'gradient' %}selected{% endif %}>🌈 Degradado</option>
+          <option value="light" {% if user.theme_color == 'light' %}selected{% endif %}>☀️ Claro</option>
+          <option value="dark" {% if user.theme_color == 'dark' %}selected{% endif %}>🌙 Oscuro</option>
+          <option value="custom" {% if user.theme_color == 'custom' %}selected{% endif %}>🎨 Personalizado</option>
+        </select>
+
+        <label>Color base del degradado:</label>
+        <div style="display:flex; align-items:center;">
+          <input type="color" name="bg_color" id="bg_color" value="{{ user.bg_color }}">
+          <div class="color-preview" id="color_preview"></div>
+        </div>
+
+        <label>Fuente:</label>
+        <input type="text" name="font_style" id="font_style" value="{{ user.font_style }}">
+
+        <button type="submit">Guardar cambios</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 📬 PUBLICACIONES -->
+  <div class="section">
+    <h2>📬 Mis publicaciones</h2>
+    {% if posts %}
+      {% for post in posts %}
+        <div class="card">
+          {% if post.type == 'song' %}
+            🎵 <a href="{{ post.content }}" target="_blank">{{ post.content }}</a>
+          {% elif post.type == 'photo' %}
+            📸 <div class="card-content">
+              <img src="{{ post.content }}" alt="Foto" loading="lazy">
+            </div>
+          {% else %}
+            💬 {{ post.content }}
+          {% endif %}
+          <small>
+            {% if post.privacy == 'friends' %}🔒 Solo amigos{% else %}🌍 Público{% endif %}
+            — {{ post.created_at.strftime('%d/%m/%Y %H:%M') }}
+          </small>
+        </div>
+      {% endfor %}
+    {% else %}
+      <p>No has publicado nada aún.</p>
+    {% endif %}
+  </div>
+
+  <!-- 🧑‍🤝‍🧑 AMIGOS -->
+  <div class="section">
+    <h2>🧑‍🤝‍🧑 Mis amigos</h2>
+    {% if companions %}
+      <p><strong>Siguiendo:</strong></p>
+      <ul>
+        {% for c in companions %}
+          <li><a href="{{ url_for('user_profile', nickname=c.nickname) }}">{{ c.nickname }}</a></li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>No sigues a nadie todavía.</p>
+    {% endif %}
+
+    {% if accomplices %}
+      <p><strong>Te siguen:</strong></p>
+      <ul>
+        {% for a in accomplices %}
+          <li><a href="{{ url_for('user_profile', nickname=a.nickname) }}">{{ a.nickname }}</a></li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>No tienes seguidores aún.</p>
+    {% endif %}
+  </div>
+
+  <!-- 🏛️ CLUBS -->
+  <div class="section">
+    <h2>🏛️ Mis clubs</h2>
+    {% if user_clubs %}
+      <ul>
+        {% for club in user_clubs %}
+          <li><a href="{{ url_for('view_club', club_id=club.id) }}">{{ club.name }}</a></li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>No perteneces a ningún club.</p>
+    {% endif %}
+
+    <p style="margin-top:10px;">
+      <a class="btn" href="{{ url_for('create_club') }}">➕ Crear nuevo club</a>
+      <a class="btn" href="{{ url_for('public_clubs') }}">🌍 Ver clubs públicos</a>
+    </p>
+  </div>
+
+  <!-- 💌 SUGERENCIAS -->
+  <div class="section">
+    <h2>💌 Personas que podrías seguir</h2>
+    {% if users_to_follow %}
+      <ul>
+        {% for u in users_to_follow %}
+          <li>
+            <img src="{{ url_for('static', filename=u.profile_picture.replace('static/', '')) }}"
+                 alt="foto de {{ u.nickname }}"
+                 loading="lazy"
+                 style="width:40px; height:40px; border-radius:50%; object-fit:cover; margin-right:10px;">
+            <a href="{{ url_for('user_profile', nickname=u.nickname) }}">{{ u.nickname }}</a>
+            <a href="{{ url_for('send_request', friend_id=u.id) }}" class="btn" style="padding:4px 10px; font-size:0.85em;">Enviar solicitud</a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>No hay sugerencias por ahora.</p>
+    {% endif %}
+  </div>
+
+  <!-- ⏳ CÁPSULAS DEL TIEMPO -->
+  <div class="section">
+    <h2>⏳ Cápsulas del tiempo</h2>
+    {% if capsules %}
+      {% for capsule in capsules %}
+        <div class="card">
+          <p>{{ capsule.content }}</p>
+          <small>Desbloqueada el {{ capsule.unlock_date.strftime('%d/%m/%Y') }}</small>
+        </div>
+      {% endfor %}
+    {% else %}
+      <p>No tienes cápsulas desbloqueadas.</p>
+    {% endif %}
+  </div>
+
+  {% if current_user.is_authenticated %}
+  <div style="text-align:center; margin-top:30px;">
+    <a href="{{ url_for('logout') }}" style="background:linear-gradient(90deg,#7b2ff7,#f107a3); color:white; padding:10px 20px; border-radius:10px; text-decoration:none; font-weight:600;">
+      ↩️ Cerrar sesión
+    </a>
+  </div>
+  {% endif %}
+
+{% if current_user.is_admin %}
+  <div style="text-align:center; margin-top:20px;">
+    <a href="{{ url_for('admin_panel') }}"
+       style="background:linear-gradient(90deg,#00c6ff,#0072ff); color:white; padding:10px 20px; border-radius:10px; text-decoration:none; font-weight:600;">
+      👑 Ir al panel de administración
+    </a>
+  </div>
+{% endif %}
+</div>
+
+<!-- 💡 FORMULARIO DE SUGERENCIAS -->
+<div class="section" style="margin-top:40px; text-align:center;">
+  <h2>💡 Envíanos tus ideas o mejoras</h2>
+  <form id="feedback" action="{{ url_for('send_feedback') }}" method="POST" style="max-width:400px; margin:auto;">
+    <textarea name="message" rows="3" placeholder="Escribe tus sugerencias..."
+              style="width:100%; padding:10px; border-radius:10px; border:1px solid #ccc; resize:none;"></textarea><br>
+    <button type="submit"
+            style="background:linear-gradient(90deg,#7b2ff7,#f107a3); color:white; padding:8px 20px; border:none; border-radius:8px; font-weight:600; margin-top:10px;">
+      📩 Enviar
+    </button>
+  </form>
+</div>
+
+<!-- 💡 SCRIPT DE VISTA PREVIA DE COLOR Y FOTO -->
+<script>
+const themeSelect = document.getElementById('theme_color');
+const colorPicker = document.getElementById('bg_color');
+const colorPreview = document.getElementById('color_preview');
+const fileInput = document.getElementById("profile_picture");
+const previewImg = document.getElementById("profile-img-preview");
+
+function updateThemePreview() {
+  const theme = themeSelect?.value;
+  const color = colorPicker?.value || '#ffffff';
+  const body = document.body;
+  if (!themeSelect || !colorPicker) return;
+
+  colorPreview.style.background = color;
+
+  if (theme === 'light') {
+    body.style.background = '#fafafa'; body.style.color = '#111';
+  } else if (theme === 'dark') {
+    body.style.background = '#0c0c0c'; body.style.color = '#eee';
+  } else if (theme === 'gradient') {
+    body.style.background = 'linear-gradient(120deg,#ff007a,#6a00f4,#00c3ff)';
+    body.style.backgroundSize = '200% 200%';
+    body.style.animation = 'gradientMove 8s ease infinite';
+    body.style.color = '#fff';
+    colorPreview.style.background = 'linear-gradient(120deg,#ff007a,#6a00f4,#00c3ff)';
+  } else if (theme === 'custom') {
+    body.style.background = `linear-gradient(120deg,${color},#ffffff)`;
+    body.style.backgroundSize = '200% 200%';
+    body.style.animation = 'gradientMove 8s ease infinite';
+    body.style.color = '#fff';
+    colorPreview.style.background = `linear-gradient(120deg,${color},#ffffff)`;
+  }
+}
+
+// 🩷 Vista previa instantánea de foto
+if (fileInput && previewImg) {
+  fileInput.addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      previewImg.src = event.target.result;
+      previewImg.style.boxShadow = "0 0 15px rgba(241,7,163,0.6)";
+      previewImg.style.transform = "scale(1.05)";
+      setTimeout(() => previewImg.style.transform = "scale(1)", 250);
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+if (themeSelect && colorPicker) {
+  themeSelect.addEventListener('change', updateThemePreview);
+  colorPicker.addEventListener('input', updateThemePreview);
+  updateThemePreview();
+}
+</script>
+
+{% endblock %}

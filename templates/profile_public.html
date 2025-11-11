@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="max-width:800px; margin:auto; text-align:center; color:white;">
+
+  <h1>👤 Perfil público de {{ user.nickname }}</h1>
+
+  {% if user.profile_picture %}
+    <img src="{{ url_for('static', filename=user.profile_picture.replace('static/', '')) }}"
+         alt="Foto de perfil"
+         style="width:120px; height:120px; border-radius:50%; object-fit:cover; margin:15px auto;">
+  {% endif %}
+
+  <h3 style="margin-top:10px;">Publicaciones de {{ user.nickname }}</h3>
+  {% if posts %}
+    {% for post in posts %}
+      <div style="background:rgba(255,255,255,0.08); padding:15px; border-radius:10px; margin:10px 0;">
+        <p><strong>{{ post.type|capitalize }}:</strong></p>
+        {% if post.type == 'photo' %}
+          <img src="{{ url_for('static', filename=post.content.replace('static/', '')) }}"
+               style="max-width:100%; border-radius:10px;">
+        {% else %}
+          <p>{{ post.content }}</p>
+        {% endif %}
+      </div>
+    {% endfor %}
+  {% else %}
+    <p style="opacity:0.8;">No ha publicado nada todavía.</p>
+  {% endif %}
+
+  <!-- 💟 SEGUIR / DEJAR DE SEGUIR -->
+  <div id="follow-section" style="margin-top:20px;">
+    {% if not is_following %}
+      <button class="follow-btn" data-user-id="{{ user.id }}"
+              style="background:linear-gradient(90deg,#7b2ff7,#f107a3);
+                     color:white; border:none; padding:10px 20px;
+                     border-radius:10px; cursor:pointer; font-weight:600;">
+        🤍 Seguir
+      </button>
+    {% else %}
+      <button class="unfollow-btn" data-user-id="{{ user.id }}"
+              style="background:linear-gradient(90deg,#ff5858,#f857a6);
+                     color:white; border:none; padding:10px 20px;
+                     border-radius:10px; cursor:pointer; font-weight:600;">
+        💔 Dejar de seguir
+      </button>
+    {% endif %}
+  </div>
+
+  <div id="follow-message"
+       style="margin-top:15px; font-weight:600;"></div>
+
+  <div style="margin-top:25px;">
+    <a href="{{ url_for('profile') }}" style="color:#ccc; text-decoration:none;">⬅️ Volver a tu perfil</a>
+  </div>
+</div>
+
+<!-- 💫 SCRIPT para actualizar botones sin recargar -->
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const msgBox = document.getElementById("follow-message");
+  const section = document.getElementById("follow-section");
+
+  // Función genérica para actualizar visualmente
+  async function handleFollowAction(url, successText, newBtnHTML, color) {
+    try {
+      const response = await fetch(url, { method: "POST" });
+      const data = await response.json();
+
+      msgBox.textContent = data.message;
+      msgBox.style.color = data.success ? color : "#f44336";
+
+      if (data.success) {
+        section.innerHTML = newBtnHTML;
+      }
+    } catch (err) {
+      msgBox.textContent = "⚠️ Error de conexión.";
+      msgBox.style.color = "#f44336";
+    }
+  }
+
+  // Seguir
+  section.addEventListener("click", (e) => {
+    if (e.target.classList.contains("follow-btn")) {
+      const userId = e.target.getAttribute("data-user-id");
+      handleFollowAction(
+        `/follow_user/${userId}`,
+        "✅ Siguiendo",
+        `<button class="unfollow-btn" data-user-id="${userId}"
+                 style="background:linear-gradient(90deg,#ff5858,#f857a6);
+                        color:white; border:none; padding:10px 20px;
+                        border-radius:10px; cursor:pointer; font-weight:600;">
+           💔 Dejar de seguir
+         </button>`,
+        "#4CAF50"
+      );
+    }
+
+    // Dejar de seguir
+    if (e.target.classList.contains("unfollow-btn")) {
+      const userId = e.target.getAttribute("data-user-id");
+      handleFollowAction(
+        `/unfollow_user/${userId}`,
+        "🤍 Seguir",
+        `<button class="follow-btn" data-user-id="${userId}"
+                 style="background:linear-gradient(90deg,#7b2ff7,#f107a3);
+                        color:white; border:none; padding:10px 20px;
+                        border-radius:10px; cursor:pointer; font-weight:600;">
+           🤍 Seguir
+         </button>`,
+        "#f44336"
+      );
+    }
+  });
+});
+</script>
+{% endblock %}

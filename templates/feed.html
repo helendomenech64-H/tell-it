@@ -1,0 +1,504 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+body {
+  font-family: 'Poppins', sans-serif !important;
+  background: linear-gradient(135deg, #141428 0%, #2a1668 45%, #1b2b6b 80%, #714bfa 100%) !important;
+  color: #f4f4f4 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* 🌤 Modo claro */
+@media (prefers-color-scheme: light) {
+  body {
+    background: linear-gradient(135deg, #e4e6f9 0%, #d2dcff 60%, #c5c9f5 100%) !important;
+    color: #1a1a2e !important;
+  }
+}
+
+
+/* 📦 CONTENEDOR PRINCIPAL */
+.feed-container {
+  max-width: 700px;
+  margin: 60px auto;
+  padding: 20px;
+}
+
+/* 🔙 BOTÓN VOLVER */
+.back-btn {
+  display: inline-block;
+  margin-bottom: 20px;
+  color: #f107a3;
+  text-decoration: none;
+  font-weight: 600;
+  transition: opacity 0.2s;
+}
+.back-btn:hover { opacity: 0.8; }
+
+/* 🧭 TÍTULOS */
+.feed-container h1 {
+  text-align: center;
+  font-size: 1.8rem;
+  margin-bottom: 25px;
+  color: #fff;
+}
+
+/* 🌍👥 TABS */
+.feed-tabs {
+  display: flex;
+  justify-content: space-around;
+  position: relative;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 30px;
+  padding: 5px;
+  margin-bottom: 25px;
+  width: 280px;
+  margin-left: auto;
+  margin-right: auto;
+  backdrop-filter: blur(10px);
+}
+.feed-tabs input[type="radio"] { display: none; }
+.feed-tabs label {
+  flex: 1;
+  text-align: center;
+  padding: 10px 0;
+  border-radius: 25px;
+  font-weight: 600;
+  cursor: pointer;
+  z-index: 2;
+  color: #bbb;
+  transition: color 0.3s;
+}
+.feed-tabs #tab-global:checked + label,
+.feed-tabs #tab-friends:checked + label { color: #fff; }
+.feed-tabs .tab-indicator {
+  position: absolute;
+  top: 5px; bottom: 5px; width: 50%;
+  background: linear-gradient(90deg, #7b2ff7, #f107a3);
+  border-radius: 25px;
+  transition: transform 0.3s ease;
+  z-index: 1;
+  box-shadow: 0 0 15px rgba(241,7,163,0.3);
+}
+#tab-friends:checked ~ .tab-indicator { transform: translateX(100%); }
+
+/* POSTS */
+.post-list { list-style: none; padding: 0; animation: fadeIn 0.4s ease-in-out; }
+.post-item {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 15px;
+  margin-bottom: 25px;
+  padding: 15px 20px;
+  box-shadow: 0 0 15px rgba(255, 255, 255, 0.04);
+  transition: transform 0.2s, background 0.3s;
+  backdrop-filter: blur(8px);
+}
+.post-item:hover { transform: translateY(-3px); background: rgba(255, 255, 255, 0.12); }
+
+/* FOTO */
+.photo-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 10px;
+  margin-bottom: 15px;
+}
+.feed-photo {
+  max-width: 100%;
+  border-radius: 15px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  cursor: pointer;
+}
+.feed-photo:hover {
+  transform: scale(1.03);
+  box-shadow: 0 8px 25px rgba(241, 7, 163, 0.4);
+}
+
+/* COMENTARIOS */
+.comments-section {
+  margin-top: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  padding: 10px 14px;
+  border-radius: 10px;
+}
+.comments-section h4 { margin-bottom: 8px; color: #fff; }
+
+/* FORMULARIO PUBLICACIÓN */
+.publish-form {
+  background: rgba(255,255,255,0.08);
+  border-radius: 15px;
+  padding: 15px 20px;
+  margin-bottom: 25px;
+  text-align: center;
+}
+.publish-form input,
+.publish-form textarea,
+.publish-form select {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  border: none;
+  outline: none;
+}
+.publish-form button {
+  background: linear-gradient(90deg, #7b2ff7, #f107a3);
+  border: none;
+  color: white;
+  padding: 10px 20px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: opacity 0.3s;
+}
+.publish-form button:hover { opacity: 0.8; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+</style>
+
+<div class="feed-container">
+  <a href="{{ url_for('profile') }}" class="back-btn">← Volver al perfil</a>
+
+  {% if post_type == 'song' %}
+    <h1>🎵 Música — {{ 'Global' if mode == 'global' else 'Amigos' }}</h1>
+  {% elif post_type == 'photo' %}
+    <h1>📸 Fotos — {{ 'Global' if mode == 'global' else 'Amigos' }}</h1>
+  {% elif post_type == 'description' %}
+    <h1>💬 Descripciones — {{ 'Global' if mode == 'global' else 'Amigos' }}</h1>
+  {% endif %}
+
+  {% if post_type == 'description' %}
+  <div style="
+      background: rgba(123, 47, 247, 0.15);
+      border: 2px solid rgba(241, 7, 163, 0.4);
+      color: #fff;
+      padding: 18px 22px;
+      border-radius: 14px;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.25);
+      margin: 25px auto;
+      max-width: 680px;
+      text-align: center;
+      font-weight: 600;
+      line-height: 1.5;
+      backdrop-filter: blur(8px);
+  ">
+    <div style="font-size:1.4rem; margin-bottom:6px;">📌 Mensaje Fijado</div>
+    <div style="font-size:1rem;">
+      Esta app no está hecha para el <strong>odio</strong>, ni <strong>discriminación</strong>.<br>
+      Usa tus palabras para <strong>compartir, apoyar</strong> y crear un espacio <strong>común💜</strong>
+    </div>
+  </div>
+{% endif %}
+
+
+
+  <!-- 🌍👥 TABS -->
+  <div class="feed-tabs">
+    <input type="radio" id="tab-global" name="feed-tab" {% if mode == 'global' %}checked{% endif %}
+      onclick="window.location='{{ url_for('feed', post_type=post_type, mode='global') }}'">
+    <label for="tab-global">🌍 Global</label>
+
+    <input type="radio" id="tab-friends" name="feed-tab" {% if mode == 'friends' %}checked{% endif %}
+      onclick="window.location='{{ url_for('feed', post_type=post_type, mode='friends') }}'">
+    <label for="tab-friends">👥 Amigos</label>
+
+    <span class="tab-indicator"></span>
+  </div>
+
+  <!-- ✍️ FORMULARIO DE PUBLICACIÓN -->
+  {% if current_user.is_authenticated %}
+  <div class="publish-form">
+    <form method="POST" enctype="multipart/form-data"
+          action="{% if post_type == 'song' %}{{ url_for('songs') }}
+                   {% elif post_type == 'photo' %}{{ url_for('photos') }}
+                   {% elif post_type == 'description' %}{{ url_for('descriptions') }}{% endif %}">
+
+      {% if post_type == 'song' %}
+        <input type="text" name="song"
+               placeholder="🎵 Pega el enlace de YouTube o Spotify..."
+               required autocomplete="off"
+               style="width:90%;max-width:600px;padding:15px 20px;font-size:1rem;
+                      border-radius:12px;border:none;outline:none;
+                      background:rgba(255,255,255,0.1);color:#fff;
+                      box-shadow:0 0 10px rgba(0,0,0,0.3);
+                      transition:all 0.3s ease;"
+               onfocus="this.style.background='rgba(255,255,255,0.2)'"
+               onblur="this.style.background='rgba(255,255,255,0.1)'">
+
+      {% elif post_type == 'photo' %}
+        <div style="text-align:center;">
+          <label for="photo-input" style="display:block; font-weight:600; color:#fff; margin-bottom:8px;">
+            📸 Sube una foto o hazte un selfie:
+          </label>
+
+          <input id="photo-input"
+                 type="file"
+                 name="photo"
+                 accept="image/*"
+                 required
+                 onchange="previewPhoto(event)"
+                 style="background:rgba(255,255,255,0.08);
+                        border:2px dashed #f107a3;
+                        border-radius:12px;
+                        padding:10px;
+                        width:100%;
+                        cursor:pointer;
+                        color:#fff;
+                        text-align:center;
+                        transition:all 0.3s ease;">
+
+          <button type="button"
+                  onclick="openSelfieCamera()"
+                  style="margin-top:10px;
+                         background:linear-gradient(90deg, #f107a3, #7b2ff7);
+                         border:none; color:white;
+                         padding:10px 18px;
+                         border-radius:8px;
+                         font-weight:600;
+                         cursor:pointer;
+                         transition:opacity 0.3s;">
+            🤳 Hacer Selfie
+          </button>
+
+          <div id="photo-preview-container" style="margin-top:15px;">
+            <img id="photo-preview" src="" alt="Vista previa" loading="lazy" style="max-width:100%; display:none; border-radius:12px;">
+
+        </div>
+
+        <!-- Overlay cámara -->
+        <div id="camera-overlay"
+             style="display:none; position:fixed; top:0; left:0; width:100%; height:100%;
+                    background:rgba(0,0,0,0.95); z-index:9999;
+                    justify-content:center; align-items:center; flex-direction:column;">
+          <video id="selfie-video" autoplay playsinline
+                 style="width:100%; max-width:500px; border-radius:15px; box-shadow:0 0 25px rgba(255,255,255,0.2);"></video>
+          <div style="margin-top:20px; display:flex; gap:20px;">
+            <button id="capture-btn"
+                    style="width:70px; height:70px; border-radius:50%;
+                           border:4px solid white; background:linear-gradient(90deg,#f107a3,#7b2ff7);
+                           cursor:pointer; box-shadow:0 0 15px rgba(241,7,163,0.4);"></button>
+            <button id="close-camera-btn"
+                    style="background:none; border:none; color:#fff; font-size:1.2rem; cursor:pointer;">
+              ✖️ Cancelar
+            </button>
+          </div>
+        </div>
+
+      {% elif post_type == 'description' %}
+        <textarea name="text" placeholder="Escribe una descripción..." required></textarea>
+      {% endif %}
+
+      <select name="privacy" required>
+        <option value="public">🌍 Público</option>
+        <option value="friends">👥 Solo amigos</option>
+      </select>
+
+      <button type="submit">Publicar</button>
+    </form>
+  </div>
+  {% else %}
+    <p style="text-align:center;">⚠️ <a href="{{ url_for('login') }}">Inicia sesión</a> para publicar.</p>
+  {% endif %}
+
+  <!-- 🧾 LISTA DE POSTS -->
+  <ul class="post-list">
+    {% for post in posts %}
+      <li class="post-item">
+        {% if post.type == 'song' %}
+          🎵 <a href="{{ post.content }}" target="_blank">{{ post.content }}</a><br>
+        {% elif post.type == 'photo' %}
+          <div class="photo-wrapper">
+            <img src="{% if post.content.startswith('static/') %}
+                        {{ url_for('static', filename=post.content.replace('static/', '')) }}
+                      {% else %}
+                        {{ post.content }}
+                      {% endif %}"
+                 alt="Foto publicada por {{ post.author.nickname }}" class="feed-photo"
+                 loading="lazy">
+          </div>
+        {% else %}
+          💬 {{ post.content }}<br>
+        {% endif %}
+        <em class="post-author">
+          Por <a href="{{ url_for('user_profile', nickname=post.author.nickname) }}">{{ post.author.nickname }}</a>
+          {% if post.privacy == 'friends' %} 🔒{% else %} 🌍{% endif %}
+        </em>
+
+        <!-- 💬 COMENTARIOS -->
+        <div class="comments-section">
+          <h4>💬 Comentarios</h4>
+          <div id="comments-{{ post.id }}">
+            {% for c in post.comments %}
+              <p><strong>{{ c.user.nickname }}:</strong> {{ c.content }}</p>
+            {% else %}
+              <p style="opacity:0.8;">No hay comentarios aún.</p>
+            {% endfor %}
+          </div>
+
+          {% if current_user.is_authenticated %}
+          <form onsubmit="return addComment({{ post.id }});">
+            <input type="text" id="comment-input-{{ post.id }}" placeholder="Escribe un comentario...">
+            <button type="submit">➤</button>
+          </form>
+          {% endif %}
+        </div>
+      </li>
+    {% else %}
+      <li class="post-item">No hay publicaciones en este feed.</li>
+    {% endfor %}
+  </ul>
+</div>
+
+<script>
+function previewPhoto(event) {
+  const file = event.target.files[0];
+  const preview = document.getElementById('photo-preview');
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = e => {
+      preview.src = e.target.result;
+      preview.style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+  } else {
+    preview.src = '';
+    preview.style.display = 'none';
+  }
+}
+
+function openSelfieCamera() {
+  const overlay = document.getElementById('camera-overlay');
+  const video = document.getElementById('selfie-video');
+  const captureBtn = document.getElementById('capture-btn');
+  const closeBtn = document.getElementById('close-camera-btn');
+  const preview = document.getElementById('photo-preview');
+  const fileInput = document.getElementById('photo-input');
+
+  overlay.style.display = 'flex';
+
+  navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } })
+    .then(stream => {
+      video.srcObject = stream;
+    })
+    .catch(err => {
+      alert("No se pudo acceder a la cámara: " + err.message);
+      overlay.style.display = 'none';
+    });
+
+  captureBtn.onclick = function() {
+    const canvas = document.createElement('canvas');
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    canvas.getContext('2d').drawImage(video, 0, 0);
+
+    video.srcObject.getTracks().forEach(track => track.stop());
+    const imageData = canvas.toDataURL('image/png');
+
+    preview.src = imageData;
+    preview.style.display = 'block';
+    overlay.style.display = 'none';
+
+    fetch(imageData)
+      .then(res => res.blob())
+      .then(blob => {
+        const file = new File([blob], 'selfie.png', { type: 'image/png' });
+        const dataTransfer = new DataTransfer();
+        dataTransfer.items.add(file);
+        fileInput.files = dataTransfer.files;
+      });
+  };
+
+  closeBtn.onclick = function() {
+    overlay.style.display = 'none';
+    if (video.srcObject) {
+      video.srcObject.getTracks().forEach(track => track.stop());
+    }
+  };
+}
+
+  <!-- 💬 Comentarios con sonido + animación -->
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const socket = io();
+
+  // 🎵 Cargar sonido
+  const commentSound = new Audio("https://cdn.pixabay.com/download/audio/2022/03/15/audio_4f1916b67d.mp3?filename=pop-94319.mp3");
+  commentSound.volume = 0.25;
+
+  // --- Enviar comentario ---
+  document.querySelectorAll(".comment-form").forEach(form => {
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const postId = form.dataset.postId;
+      const input = form.querySelector("input[name='comment']");
+      const comment = input.value.trim();
+      const msgBox = document.getElementById("msg-" + postId);
+      const list = document.getElementById("comments-" + postId);
+
+      if (!comment) return;
+
+      try {
+        socket.emit("new_comment", { post_id: postId, comment });
+
+        // Mostrarlo localmente con animación
+        const localComment = document.createElement("p");
+        localComment.classList.add("fade-in-comment", "pop-comment");
+        localComment.innerHTML = `<strong>Tú:</strong> ${comment}`;
+        list.appendChild(localComment);
+        commentSound.play();
+
+        input.value = "";
+        msgBox.textContent = "💬 Comentario enviado";
+        msgBox.style.color = "#4CAF50";
+      } catch (err) {
+        msgBox.textContent = "⚠️ Error al enviar.";
+        msgBox.style.color = "#f44336";
+      }
+    });
+  });
+
+  // --- Recibir comentarios en tiempo real ---
+  socket.on("broadcast_comment", (data) => {
+    const postList = document.getElementById("comments-" + data.post_id);
+    if (!postList) return;
+
+    const newComment = document.createElement("p");
+    newComment.classList.add("fade-in-comment", "pop-comment");
+    newComment.innerHTML = `<strong>${data.nickname}:</strong> ${data.comment}`;
+    postList.appendChild(newComment);
+
+    // ✨ Reproduce sonido al recibir comentario
+    commentSound.play();
+  });
+});
+</script>
+
+<style>
+/* ✨ Animación de entrada suave */
+.fade-in-comment {
+  animation: fadeIn 0.4s ease forwards;
+}
+
+/* 💥 Efecto de "pop" visual */
+.pop-comment {
+  transform: scale(0.8);
+  animation: popUp 0.25s ease forwards;
+}
+
+@keyframes popUp {
+  0% { transform: scale(0.8); opacity: 0.3; }
+  60% { transform: scale(1.1); opacity: 1; }
+  100% { transform: scale(1); }
+}
+</style>
+
+</script>
+
+{% endblock %}

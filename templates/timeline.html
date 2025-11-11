@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Timeline</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        ul { list-style-type: none; padding: 0; }
+        li { margin-bottom: 20px; border-bottom: 1px solid #ddd; padding-bottom: 10px; }
+        img { max-width: 200px; display: block; margin-top: 10px; }
+        audio { margin-top: 10px; }
+        small { color: #666; }
+        form { margin-bottom: 20px; }
+        label { margin-right: 5px; }
+        select { margin-right: 15px; }
+    </style>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body>
+    <h1>Timeline</h1>
+
+    <form id="filterForm">
+        <label for="club_id">Filtrar por club:</label>
+        <select name="club_id" id="club_id">
+            <option value="">Todos</option>
+            {% for club in clubs %}
+                <option value="{{ club.id }}" {% if club.id == selected_club %}selected{% endif %}>{{ club.name }}</option>
+            {% endfor %}
+        </select>
+
+        <label for="privacy">Privacidad:</label>
+        <select name="privacy" id="privacy">
+            <option value="public" {% if selected_privacy == 'public' %}selected{% endif %}>Público</option>
+            <option value="friends" {% if selected_privacy == 'friends' %}selected{% endif %}>Solo amigos</option>
+        </select>
+
+        <button type="submit">Filtrar</button>
+    </form>
+
+    <ul id="postsList">
+    {% for post in posts %}
+        <li>
+            <strong>{{ post.user.nickname }}</strong>:
+
+            {% if post.type == 'song' %}
+                <audio controls>
+                    <source src="{{ url_for('static', filename=post.content.split('static/')[-1]) }}" type="audio/mpeg">
+                    Tu navegador no soporta el reproductor de audio.
+                </audio>
+            {% elif post.type == 'photo' %}
+                <img src="{{ url_for('static', filename=post.content.split('static/')[-1]) }}" alt="Foto">
+            {% else %}
+                <p>{{ post.content }}</p>
+            {% endif %}
+
+            <small>Privacidad: {{ post.privacy }}</small>
+        </li>
+    {% else %}
+        <li>No hay publicaciones.</li>
+    {% endfor %}
+    </ul>
+
+    <script>
+    $(document).ready(function(){
+        $("#filterForm").on("submit", function(e){
+            e.preventDefault();
+
+            var club_id = $("#club_id").val();
+            var privacy = $("#privacy").val();
+
+            $.ajax({
+                url: "{{ url_for('timeline') }}",
+                data: { club_id: club_id, privacy: privacy },
+                dataType: "json",
+                success: function(data){
+                    var postsList = $("#postsList");
+                    postsList.empty();
+                    if(data.length === 0){
+                        postsList.append("<li>No hay publicaciones.</li>");
+                    } else {
+                        data.forEach(function(post){
+                            var item = "<li><strong>" + post.user + "</strong>: ";
+                            if(post.type === "song"){
+                                item += "<audio controls><source src='" + post.content + "' type='audio/mpeg'>Tu navegador no soporta el reproductor de audio.</audio>";
+                            } else if(post.type === "photo"){
+                                item += "<img src='" + post.content + "' alt='Foto' style='max-width:200px;'>";
+                            } else {
+                                item += "<p>" + post.content + "</p>";
+                            }
+                            item += "<small>Privacidad: " + post.privacy + "</small></li>";
+                            postsList.append(item);
+                        });
+                    }
+                },
+                error: function(){
+                    alert("Error al cargar publicaciones.");
+                }
+            });
+        });
+    });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="hero">
+  <h1>💭 Pensamientos</h1>
+  <h2>Escribe lo que piensas o sientes</h2>
+  {% if current_user.is_authenticated %}
+    <form action="{{ url_for('descriptions') }}" method="POST">
+      <textarea name="text" placeholder="Comparte un pensamiento..." required></textarea>
+      <button type="submit" class="publicar-btn">Publicar Pensamiento</button>
+    </form>
+  {% else %}
+    <p><a href="{{ url_for('login') }}">Inicia sesión</a> para compartir pensamientos.</p>
+  {% endif %}
+</div>
+<div class="feed-list">
+  {% for d in descriptions %}
+    <div class="card">
+      <span class="card-title"><i class="fas fa-comment"></i> Pensamiento</span>
+      <em class="post-author">Por {{ d.user.nickname }}</em>
+      <div class="card-content">{{ d.content }}</div>
+    </div>
+  {% else %}
+    <p>No hay pensamientos todavía.</p>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="text-align:center; margin-top:60px;">
+  <h1>💫 Bienvenida a Tell It</h1>
+  <h3>Comparte lo que haces, piensas o escuchas</h3>
+
+  {% if current_user.is_authenticated %}
+    <p style="opacity:0.9;">Explora las publicaciones de toda la comunidad o comparte las tuyas.</p>
+  {% else %}
+    <p><a href="{{ url_for('login') }}" style="color:#fff; text-decoration:underline;">Inicia sesión</a> para participar.</p>
+  {% endif %}
+
+  <div style="margin-top:30px; display:flex; justify-content:center; gap:20px; flex-wrap:wrap;">
+    <a href="{{ url_for('songs') }}" style="background:#7b2ff7; padding:12px 24px; border-radius:20px; color:#fff; text-decoration:none;">🎵 Música</a>
+    <a href="{{ url_for('photos') }}" style="background:#f107a3; padding:12px 24px; border-radius:20px; color:#fff; text-decoration:none;">📸 Fotos</a>
+    <a href="{{ url_for('descriptions') }}" style="background:#00c3ff; padding:12px 24px; border-radius:20px; color:#fff; text-decoration:none;">💬 Descripciones</a>
+  </div>
+
+  <h2 style="margin-top:60px;">📰 Últimas publicaciones</h2>
+
+  {% for post in posts %}
+    <div style="margin:20px auto; background:rgba(255,255,255,0.15); border-radius:12px; padding:20px; max-width:600px; color:#fff;">
+      {% if post.type == 'song' %}
+        🎶 <a href="{{ post.content }}" target="_blank" style="color:#fff;">{{ post.content }}</a><br>
+      {% elif post.type == 'photo' %}
+        📸 <img src="{{ post.content }}" style="max-width:100%; border-radius:10px;"><br>
+      {% else %}
+        💬 {{ post.content }}<br>
+      {% endif %}
+      <small>Por <strong>{{ post.user.nickname }}</strong> — {{ post.privacy|capitalize }}</small>
+    </div>
+  {% else %}
+    <p>No hay publicaciones todavía.</p>
+  {% endfor %}
+</div>
+{% endblock %}

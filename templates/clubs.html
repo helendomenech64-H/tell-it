@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+.clubs-container {
+  max-width: 900px;
+  margin: 60px auto;
+  padding: 25px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 16px;
+  box-shadow: 0 4px 25px rgba(0,0,0,0.25);
+  backdrop-filter: blur(8px);
+  color: #fff;
+  text-align: center;
+  animation: fadeIn 0.6s ease;
+}
+
+.clubs-container h1 {
+  font-size: 2rem;
+  margin-bottom: 25px;
+  background: linear-gradient(90deg, #ff007a, #7b2ff7, #00c3ff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-weight: 800;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+
+.create-btn {
+  display: inline-block;
+  margin-bottom: 25px;
+  background: linear-gradient(90deg, #7b2ff7, #f107a3);
+  color: white;
+  padding: 10px 20px;
+  border-radius: 10px;
+  text-decoration: none;
+  font-weight: 600;
+  transition: opacity 0.2s;
+}
+.create-btn:hover { opacity: 0.9; }
+
+.clubs-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+}
+
+.club-card {
+  background: rgba(255,255,255,0.08);
+  border-radius: 15px;
+  padding: 20px;
+  text-align: center;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  box-shadow: 0 0 15px rgba(0,0,0,0.2);
+  backdrop-filter: blur(10px);
+}
+.club-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 6px 20px rgba(241,7,163,0.4);
+}
+
+.club-card img {
+  width: 100%;
+  max-height: 180px;
+  object-fit: cover;
+  border-radius: 12px;
+  margin-bottom: 12px;
+  filter: blur(6px);
+  transition: filter 0.5s ease, transform 0.3s ease;
+}
+.club-card img:not([src=""]) { filter: blur(0); }
+.club-card img:hover { transform: scale(1.03); }
+
+.club-name {
+  font-weight: 700;
+  font-size: 1.2rem;
+  margin-bottom: 8px;
+  color: #fff;
+}
+
+.club-privacy {
+  opacity: 0.8;
+  font-size: 0.9em;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 600px) {
+  .clubs-container { padding: 20px; }
+  .club-card { padding: 15px; }
+  .club-name { font-size: 1.1rem; }
+}
+</style>
+
+<div class="clubs-container">
+  <h1>🏛️ Clubs</h1>
+
+  <a href="{{ url_for('create_club') }}" class="create-btn">➕ Crear nuevo club</a>
+
+  {% if clubs %}
+  <ul class="clubs-list">
+    {% for club in clubs %}
+      <li class="club-card">
+        {% if club.image %}
+          <img src="{{ url_for('static', filename=club.image.replace('static/', '')) }}"
+               alt="Imagen del club {{ club.name }}"
+               loading="lazy">
+        {% else %}
+          <img src="{{ url_for('static', filename='uploads/default_club.jpg') }}"
+               alt="Imagen por defecto del club"
+               loading="lazy">
+        {% endif %}
+
+        <div class="club-name">
+          <a href="{{ url_for('view_club', club_id=club.id) }}" style="color:#fff; text-decoration:none;">
+            {{ club.name }}
+          </a>
+        </div>
+        <div class="club-privacy">
+          {% if club.is_public %}
+            🌍 Público
+          {% else %}
+            🔒 Privado
+          {% endif %}
+        </div>
+      </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+    <p>No hay clubs creados aún.</p>
+  {% endif %}
+</div>
+
+{% endblock %}

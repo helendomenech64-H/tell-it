@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="hero">
+  <h1>🎶 Canciones</h1>
+  <h2>Comparte la música que estás escuchando</h2>
+
+  {% if current_user.is_authenticated %}
+    <form action="{{ url_for('songs') }}" method="POST" style="text-align:center; margin-bottom:20px;">
+      <!-- ✅ Quitamos validación del navegador -->
+      <input type="text" name="song"
+             placeholder="Pega el enlace de YouTube o Spotify"
+             required
+             autocomplete="off"
+             style="width:80%; padding:10px; border-radius:8px; border:none;"/>
+
+      <select name="privacy" style="padding:10px; border-radius:8px; border:none;">
+        <option value="public">🌍 Público</option>
+        <option value="friends">👥 Solo amigos</option>
+      </select>
+
+      <button type="submit" class="publicar-btn">Publicar Canción</button>
+    </form>
+  {% else %}
+    <p><a href="{{ url_for('login') }}">Inicia sesión</a> para publicar música.</p>
+  {% endif %}
+</div>
+
+<!-- 🌍 Filtros -->
+<div style="display:flex; gap:10px; justify-content:center; margin:12px 0;">
+  <a href="{{ url_for('feed', post_type='song', mode='global') }}" class="btn">🌍 Global</a>
+  <a href="{{ url_for('feed', post_type='song', mode='friends') }}" class="btn">👥 Amigos</a>
+</div>
+
+<h2 style="text-align:center;">
+  {% if mode == 'friends' %}
+    Publicaciones de amigos 👥
+  {% else %}
+    Muro global 🌍
+  {% endif %}
+</h2>
+
+<!-- 🎶 Lista de canciones -->
+<div class="feed-list">
+  {% for song in posts %}
+    <div class="card">
+      <span class="card-title"><i class="fas fa-music"></i> Canción</span>
+      <em class="post-author">Por {{ song.author.nickname }}</em>
+
+      <div class="card-content" style="margin-top:10px;">
+        {% if "youtube.com" in song.content or "youtu.be" in song.content %}
+          <!-- 🎬 YouTube -->
+          <iframe width="100%" height="300"
+                  src="{{ song.content }}"
+                  frameborder="0"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowfullscreen></iframe>
+
+        {% elif "spotify.com" in song.content %}
+          <!-- 🎵 Spotify -->
+          <iframe style="border-radius:12px"
+                  src="{{ song.content }}"
+                  width="100%" height="152"
+                  frameborder="0"
+                  allow="autoplay; clipboard-write; encrypted-media; picture-in-picture"></iframe>
+
+        {% else %}
+          <a href="{{ song.content }}" target="_blank">{{ song.content }}</a>
+        {% endif %}
+      </div>
+
+      <small style="color:#bbb;">
+        {% if song.privacy == 'friends' %}🔒 Solo amigos{% else %}🌍 Público{% endif %}
+        — {{ song.created_at.strftime('%d/%m/%Y %H:%M') }}
+      </small>
+    </div>
+  {% else %}
+    <p>No hay canciones aún.</p>
+  {% endfor %}
+</div>
+
+{% endblock %}

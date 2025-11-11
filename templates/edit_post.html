@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="max-width:720px;margin:28px auto;padding:18px;background:#fff;border-radius:12px;">
+  <h2>Editar Publicación #{{ post.id }}</h2>
+  <form method="POST">
+    <label>Contenido</label><br>
+    <textarea name="content" rows="5" style="width:100%;">{{ post.content }}</textarea><br><br>
+
+    <label>Privacidad</label><br>
+    <select name="privacy">
+      <option value="public" {% if post.privacy=='public' %}selected{% endif %}>Público</option>
+      <option value="friends" {% if post.privacy=='friends' %}selected{% endif %}>Solo amigos</option>
+      <option value="private" {% if post.privacy=='private' %}selected{% endif %}>Privado</option>
+    </select><br><br>
+
+    <button type="submit" style="background:#7b2ff7;color:#fff;padding:8px 12px;border:none;border-radius:8px;">Guardar</button>
+    <a href="{{ url_for('admin_panel') }}" style="margin-left:12px;">Cancelar</a>
+  </form>
+</div>
+{% endblock %}

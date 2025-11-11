@@ -1,0 +1,343 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+.club-detail-container {
+  max-width: 850px;
+  margin: 50px auto;
+  background: rgba(255,255,255,0.06);
+  color: #fff;
+  border-radius: 18px;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+  padding: 35px 28px;
+  backdrop-filter: blur(10px);
+  animation: fadeIn 0.6s ease;
+}
+
+.club-detail-container h1 {
+  text-align: center;
+  font-size: 2rem;
+  margin-bottom: 10px;
+  background: linear-gradient(90deg,#ff007a,#7b2ff7,#00c3ff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-weight: 800;
+}
+
+.club-detail-container p {
+  text-align: center;
+  font-size: 1.1em;
+  margin-bottom: 30px;
+  opacity: 0.9;
+}
+
+.posts-section {
+  margin-top: 20px;
+}
+
+.post-card {
+  background: rgba(255,255,255,0.08);
+  padding: 15px 20px;
+  border-radius: 15px;
+  margin-bottom: 25px;
+  box-shadow: 0 4px 18px rgba(0,0,0,0.2);
+  transition: transform 0.3s ease, background 0.3s ease;
+}
+.post-card:hover {
+  transform: translateY(-3px);
+  background: rgba(255,255,255,0.12);
+}
+
+.post-card img {
+  width: 100%;
+  max-height: 350px;
+  border-radius: 12px;
+  margin-top: 10px;
+  filter: blur(6px);
+  transition: filter 0.6s ease, transform 0.3s ease;
+  object-fit: cover;
+}
+.post-card img:not([src=""]) { filter: blur(0); }
+.post-card img:hover {
+  transform: scale(1.03);
+  box-shadow: 0 8px 25px rgba(241,7,163,0.4);
+}
+
+.comments {
+  background: rgba(255,255,255,0.05);
+  padding: 10px 12px;
+  border-radius: 10px;
+  margin-top: 12px;
+  font-size: 0.95em;
+}
+.comment-form {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+.comment-form input {
+  flex: 1;
+  padding: 8px;
+  border-radius: 8px;
+  border: none;
+  outline: none;
+}
+.comment-form button {
+  background: linear-gradient(90deg,#7b2ff7,#f107a3);
+  color: white;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.comment-form button:hover { opacity: 0.9; }
+.comment-msg {
+  font-size: 0.9em;
+  margin-top: 4px;
+}
+
+#chat-section {
+  background: rgba(255,255,255,0.08);
+  border-radius: 15px;
+  padding: 15px 20px;
+  margin-top: 30px;
+}
+.chat-messages {
+  height: 250px;
+  overflow-y: auto;
+  background: rgba(0,0,0,0.2);
+  padding: 10px;
+  border-radius: 12px;
+  margin-bottom: 10px;
+}
+.message {
+  background: rgba(255,255,255,0.12);
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin: 6px 0;
+  word-wrap: break-word;
+  animation: fadeIn 0.4s ease;
+}
+.own-message {
+  background: linear-gradient(90deg,#7b2ff7,#f107a3);
+  color: #fff;
+  text-align: right;
+}
+.msg-time {
+  display: block;
+  font-size: 0.75em;
+  opacity: 0.8;
+  margin-top: 2px;
+}
+#chat-form {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+#chat-form input[type="text"] {
+  flex: 1;
+  padding: 8px;
+  border-radius: 8px;
+  border: none;
+}
+#chat-form button {
+  background: linear-gradient(90deg,#7b2ff7,#f107a3);
+  color: white;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+#chat-form button:hover { opacity: 0.9; }
+
+.members-list {
+  margin-top: 30px;
+  list-style: none;
+  padding: 0;
+}
+.members-list li {
+  padding: 8px;
+  background: rgba(255,255,255,0.05);
+  border-radius: 8px;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.members-list img {
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  object-fit: cover;
+  filter: blur(6px);
+  transition: filter 0.6s ease;
+}
+.members-list img:not([src=""]) { filter: blur(0); }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+</style>
+
+<div class="club-detail-container">
+  <h1>{{ club.name }}</h1>
+  <p>{{ club.description }}</p>
+
+  <!-- 💬 PUBLICACIONES DEL CLUB -->
+  <div class="posts-section">
+    {% if posts %}
+      {% for post in posts %}
+        <div class="post-card" id="post-{{ post.id }}">
+          <p><strong>{{ post.user.nickname }}</strong> — {{ post.type|capitalize }}</p>
+
+          {% if post.type == 'photo' %}
+            <img src="{{ url_for('static', filename=post.content.replace('static/', '')) }}"
+                 alt="Foto publicada por {{ post.user.nickname }}"
+                 loading="lazy">
+          {% else %}
+            <p>{{ post.content }}</p>
+          {% endif %}
+
+          <!-- 💬 Comentarios -->
+          <div class="comments" id="comments-{{ post.id }}">
+            {% for comment in post.comments %}
+              <p><strong>{{ comment.user.nickname }}:</strong> {{ comment.content }}</p>
+            {% else %}
+              <p style="opacity:0.7;">No hay comentarios aún.</p>
+            {% endfor %}
+          </div>
+
+          <!-- 📝 Formulario AJAX -->
+          <form class="comment-form" data-post-id="{{ post.id }}">
+            <input type="text" name="comment" placeholder="Escribe un comentario..." required>
+            <button type="submit">Enviar</button>
+          </form>
+          <div class="comment-msg" id="msg-{{ post.id }}"></div>
+        </div>
+      {% endfor %}
+    {% else %}
+      <p style="opacity:0.7;">No hay publicaciones en este club aún.</p>
+    {% endif %}
+  </div>
+
+  <!-- 💬 CHAT EN VIVO -->
+  <h2 style="margin-top:40px;">💭 Chat del club</h2>
+  <div id="chat-section">
+    <div id="chat-messages" class="chat-messages"></div>
+    <form id="chat-form" enctype="multipart/form-data">
+      <input type="text" id="chat-input" placeholder="Escribe un mensaje..." autocomplete="off" required>
+      <input type="file" id="chat-image" accept="image/*">
+      <button type="submit">Enviar</button>
+    </form>
+  </div>
+
+  <!-- 👥 MIEMBROS -->
+  <h3 style="margin-top:35px;">👥 Miembros del club</h3>
+  <ul class="members-list">
+    {% for member in club.members %}
+      <li>
+        <img src="{{ url_for('static', filename=member.profile_picture.replace('static/', '')) }}"
+             alt="Foto de {{ member.nickname }}"
+             loading="lazy">
+        {{ member.nickname }}
+      </li>
+    {% else %}
+      <li>No hay miembros aún.</li>
+    {% endfor %}
+  </ul>
+</div>
+
+<!-- ✅ Script para comentarios instantáneos -->
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const forms = document.querySelectorAll(".comment-form");
+
+  forms.forEach(form => {
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const postId = form.getAttribute("data-post-id");
+      const input = form.querySelector("input[name='comment']");
+      const msgBox = document.getElementById("msg-" + postId);
+      const commentList = document.getElementById("comments-" + postId);
+
+      const comment = input.value.trim();
+      if (!comment) return;
+
+      try {
+        const response = await fetch(`/add_comment/${postId}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: "comment=" + encodeURIComponent(comment)
+        });
+        const data = await response.json();
+
+        if (data.success) {
+          const newComment = document.createElement("p");
+          newComment.classList.add("fade-in-comment");
+          newComment.innerHTML = `<strong>${data.nickname}:</strong> ${data.comment}`;
+          commentList.appendChild(newComment);
+          msgBox.textContent = "💬 Comentario publicado";
+          msgBox.style.color = "#4CAF50";
+          input.value = "";
+        } else {
+          msgBox.textContent = data.message;
+          msgBox.style.color = "#f44336";
+        }
+      } catch (err) {
+        msgBox.textContent = "⚠️ Error al enviar el comentario.";
+        msgBox.style.color = "#f44336";
+      }
+    });
+  });
+});
+</script>
+
+<!-- 💬 SOCKET.IO CHAT -->
+<script src="https://cdn.socket.io/4.4.1/socket.io.min.js"></script>
+<script>
+  var socket = io();
+  var clubId = {{ club.id }};
+  var userNickname = "{{ current_user.nickname }}";
+
+  socket.on('connect', function() {
+    socket.emit('join_club', { club_id: clubId });
+  });
+
+  socket.on('load_messages', function(messages) {
+    var msgBox = document.getElementById('chat-messages');
+    msgBox.innerHTML = '';
+    if (messages.length === 0) msgBox.innerHTML = '<p style="opacity:0.7;">Aún no hay mensajes</p>';
+    messages.forEach(function(data) {
+      appendMessage(data.nickname, data.message, data.created_at);
+    });
+  });
+
+  socket.on('chat_message', function(msg) {
+    appendMessage(msg.nickname, msg.message, msg.created_at);
+  });
+
+  function appendMessage(nickname, text, time) {
+    var msgDiv = document.createElement('div');
+    msgDiv.classList.add('message');
+    if (nickname === userNickname) msgDiv.classList.add('own-message');
+    msgDiv.innerHTML = `<b>${nickname}:</b> ${text} <span class="msg-time">${time}</span>`;
+    var container = document.getElementById('chat-messages');
+    container.appendChild(msgDiv);
+    container.scrollTop = container.scrollHeight;
+  }
+
+  document.getElementById('chat-form').onsubmit = function(e) {
+    e.preventDefault();
+    var input = document.getElementById('chat-input');
+    var text = input.value.trim();
+    if (!text) return;
+    socket.emit('chat_message', { club_id: clubId, message: text, nickname: userNickname });
+    appendMessage(userNickname, text, "Ahora");
+    input.value = '';
+  };
+</script>
+
+{% endblock %}

@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="club-form-container">
+  <h1 class="club-title">Crear nuevo club</h1>
+  <form method="POST" enctype="multipart/form-data" class="club-form">
+    <div class="club-field">
+      <label for="name">Nombre del Club:</label>
+      <input type="text" id="name" name="name" required placeholder="Nombre creativo para tu club">
+    </div>
+    <div class="club-field">
+      <label for="description">Descripción:</label>
+      <textarea id="description" name="description" rows="3" required placeholder="Resume la temática o propósito"></textarea>
+    </div>
+    <div class="club-field">
+      <label for="icon">Imagen/Icono del Club (opcional):</label>
+      <input type="file" id="icon" name="icon" accept="image/*" onchange="previewImage(event)">
+      <div id="club-img-preview" style="margin-top:10px; text-align:center;"></div>
+    </div>
+    <div class="club-field club-checkbox">
+      <label>
+        <input type="checkbox" name="is_public" checked>
+        Club público (visible para todos)
+      </label>
+    </div>
+    <button type="submit" class="club-btn">Crear Club</button>
+  </form>
+</div>
+
+<script>
+function previewImage(event) {
+  var reader = new FileReader();
+  reader.onload = function(){
+    var output = document.getElementById('club-img-preview');
+    output.innerHTML = '<img src="' + reader.result + '" style="max-width:120px;border-radius:12px;box-shadow:0 2px 8px #8247ff40;" alt="Icono Club">';
+  };
+  reader.readAsDataURL(event.target.files[0]);
+}
+</script>
+
+<style>
+.club-form-container {
+  max-width: 420px;
+  margin: 48px auto;
+  background: rgba(31, 39, 80, 0.90);
+  color: #eee;
+  border-radius: 20px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.20);
+  padding: 32px 28px;
+}
+.club-title {
+  text-align: center;
+  margin-bottom: 30px;
+  font-size: 2.3em;
+  font-weight: 700;
+  background: linear-gradient(90deg, #a889fd, #386dbd 85%);
+  color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+.club-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.club-field label {
+  font-weight: 600;
+  margin-bottom: 4px;
+  display: block;
+  font-size: 1.07em;
+}
+.club-field input[type="text"],
+.club-field textarea,
+.club-field input[type="file"] {
+  width: 100%;
+  padding: 8px 10px;
+  border: none;
+  outline: none;
+  border-radius: 8px;
+  background: #292e54;
+  color: #eee;
+  font-size: 1em;
+  margin-top: 4px;
+  margin-bottom: 2px;
+  transition: background 0.2s;
+}
+.club-field textarea {
+  resize: vertical;
+}
+.club-field input[type="text"]:focus,
+.club-field textarea:focus {
+  background: #364078;
+}
+.club-checkbox {
+  display: flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 6px;
+  padding: 5px 12px;
+}
+.club-checkbox input[type="checkbox"] {
+  accent-color: #4a90e2;
+  margin-right: 10px;
+}
+.club-btn {
+  background: linear-gradient(90deg, #52b2fa, #8247ff);
+  color: white;
+  padding: 12px 0;
+  font-size: 1.1em;
+  border: none;
+  border-radius: 8px;
+  margin-top: 12px;
+  cursor: pointer;
+  font-weight: 700;
+  transition: background 0.19s, transform 0.12s;
+  letter-spacing: 0.03em;
+  box-shadow: 0 2px 8px rgba(42,62,156,0.09);
+}
+.club-btn:hover {
+  background: linear-gradient(90deg, #377ad0, #a889fd);
+  transform: translateY(-1.5px) scale(1.03);
+}
+</style>
+
+{% endblock %}
+

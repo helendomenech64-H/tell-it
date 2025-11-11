@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <div class="requests-container">
+    <h2>Solicitudes de amistad pendientes</h2>
+
+    {% if requests %}
+      <ul class="requests-list">
+        {% for req in requests %}
+          <li id="request-{{ req.id }}">
+            {{ req.from_user.nickname }} te ha enviado una solicitud.
+            <button class="btn btn-accept" data-id="{{ req.id }}">Aceptar</button>
+            <button class="btn btn-reject" data-id="{{ req.id }}">Rechazar</button>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>No tienes solicitudes pendientes.</p>
+    {% endif %}
+
+    <div style="text-align:center; margin-top: 15px;">
+      <a href="{{ url_for('profile') }}">Volver a perfil</a>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      document.querySelectorAll('.btn-accept').forEach(button => {
+        button.addEventListener('click', function() {
+          const requestId = this.getAttribute('data-id');
+          fetch(`/accept_request/${requestId}`, { method: 'POST' })
+            .then(response => {
+              if (response.ok) {
+                document.getElementById('request-' + requestId).remove();
+              } else {
+                alert('Error al aceptar la solicitud');
+              }
+            });
+        });
+      });
+
+      document.querySelectorAll('.btn-reject').forEach(button => {
+        button.addEventListener('click', function() {
+          const requestId = this.getAttribute('data-id');
+          fetch(`/reject_request/${requestId}`, { method: 'POST' })
+            .then(response => {
+              if (response.ok) {
+                document.getElementById('request-' + requestId).remove();
+              } else {
+                alert('Error al rechazar la solicitud');
+              }
+            });
+        });
+      });
+    });
+  </script>
+{% endblock %}

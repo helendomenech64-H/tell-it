@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <h2>Crear publicación tipo cápsula del tiempo</h2>
+  <form method="POST" action="{{ url_for('create_time_capsule') }}">
+    <label for="content_type">Tipo de contenido:</label>
+    <select name="content_type" id="content_type" required>
+      <option value="text">Texto</option>
+      <option value="audio">Audio</option>
+      <option value="video">Video</option>
+    </select>
+
+    <label for="content">Contenido:</label>
+    <textarea name="content" id="content" required></textarea>
+
+    <label for="unlock_date">Fecha de desbloqueo:</label>
+    <input type="datetime-local" name="unlock_date" id="unlock_date" required>
+
+    <button type="submit">Publicar en cápsula del tiempo</button>
+  </form>
+{% endblock %}

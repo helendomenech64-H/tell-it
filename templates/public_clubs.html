@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="public-clubs-section">
+  <h2>Clubes Públicos Disponibles</h2>
+  <div class="clubs-list">
+    {% for club in public_clubs %}
+      <div class="club-card">
+        <h3>{{ club.name }}</h3>
+        <p>{{ club.description }}</p>
+        <a href="{{ url_for('join_club', club_id=club.id) }}" class="join-btn">Unirse</a>
+      </div>
+    {% else %}
+      <p>No hay clubes públicos para unirte.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

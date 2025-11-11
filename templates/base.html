@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Tell It</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    /* ================== FONDOS ANIMADOS ================== */
+    body {
+      margin: 0;
+      font-family: {{ current_user.font_style if current_user.is_authenticated else 'Poppins' }}, sans-serif;
+      transition: background 0.5s, color 0.5s;
+      min-height: 100vh;
+    }
+    background: linear-gradient(120deg, #ff007a, #6a00f4, #00c3ff);
+    background-size: 200% 200%;
+    animation: gradientMove 10s ease infinite;
+    color: #fff;
+    }
+
+    body.light {
+      background: linear-gradient(135deg, #f7e8ff 0%, #e3f0ff 60%, #e7e3ff 100%);
+      background-size: 200% 200%;
+      animation: gradientMove 12s ease infinite;
+      color: #1c1a3d;
+    }
+    body.dark {
+      background: radial-gradient(circle at 25% 25%, #2a1668, #141428 60%, #0b0b22);
+      background-size: 200% 200%;
+      animation: gradientMove 14s ease infinite;
+      color: #e8eaff;
+    }
+    body.gradient {
+      background: linear-gradient(120deg, #ff007a, #6a00f4, #00c3ff);
+      background-size: 200% 200%;
+      animation: gradientMove 10s ease infinite;
+      color: #fff;
+    }
+    body.custom {
+      {% if current_user.is_authenticated %}
+      background: linear-gradient(120deg, {{ current_user.bg_color }}, #ffffff);
+      {% else %}
+      background: linear-gradient(120deg, #ff79c6, #ffffff);
+      {% endif %}
+      background-size: 200% 200%;
+      animation: gradientMove 8s ease infinite;
+      color: {% if current_user.bg_color and ('#111' in current_user.bg_color or '#000' in current_user.bg_color) %}#fff{% else %}#111{% endif %};
+    }
+    @keyframes gradientMove {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* ================== NAVBAR ================== */
+    nav {
+      background: linear-gradient(90deg,#7b2ff7,#f107a3);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 25px;
+      font-weight: 600;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+      border-radius: 0 0 20px 20px;
+    }
+    nav a {
+      color: white;
+      text-decoration: none;
+      margin: 0 8px;
+      font-size: 1.3em;
+      transition: transform 0.2s, opacity 0.2s;
+    }
+    nav a:hover {
+      opacity: 0.8;
+      transform: translateY(-2px);
+    }
+    .logo {
+      font-size: 1.4em;
+      font-weight: bold;
+    }
+
+    /* ================== BUSCADOR ================== */
+    .search-box {
+      display: flex;
+      align-items: center;
+      background: rgba(255,255,255,0.15);
+      border-radius: 25px;
+      padding: 5px 10px;
+    }
+    .search-box input {
+      border: none;
+      outline: none;
+      background: transparent;
+      color: #fff;
+      padding: 6px;
+      width: 140px;
+      font-family: 'Poppins', sans-serif;
+    }
+    .search-box button {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 1.1em;
+      cursor: pointer;
+    }
+
+    /* ================== NOTIFICACIONES ================== */
+    .notification-menu {
+      position: relative;
+      margin-right: 10px;
+    }
+    .notification-icon {
+      font-size: 1.6em;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.2s ease;
+    }
+    .notification-icon:hover {
+      transform: scale(1.2);
+    }
+    .notif-count {
+      display: none;
+      position: absolute;
+      top: -6px;
+      right: -8px;
+      background: red;
+      color: white;
+      font-size: 0.7em;
+      padding: 2px 6px;
+      border-radius: 50%;
+      font-weight: bold;
+    }
+    .notif-dropdown {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: 35px;
+      background: rgba(0,0,0,0.9);
+      color: white;
+      border-radius: 10px;
+      width: 260px;
+      padding: 10px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.4);
+      z-index: 10;
+    }
+    .notif-dropdown.show { display: block; }
+    .notif-dropdown ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+
+    /* 🔔 Estilos de notificaciones */
+    .notif-unread {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 8px;
+      margin: 4px 0;
+      padding: 6px 10px;
+      font-weight: 600;
+      transition: background 0.3s;
+    }
+    .notif-read {
+      background: transparent;
+      opacity: 0.6;
+      padding: 6px 10px;
+      margin: 4px 0;
+      border-radius: 8px;
+    }
+
+    main {
+      padding: 40px 20px;
+      max-width: 1000px;
+      margin: 30px auto;
+      background: rgba(255,255,255,0.08);
+      backdrop-filter: blur(8px);
+      border-radius: 20px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    }
+
+    /* ================== PUBLICIDAD (futuro) ================== */
+    .ad-banner {
+      margin: 30px auto;
+      padding: 20px;
+      max-width: 900px;
+      text-align: center;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      font-size: 1em;
+      font-weight: 500;
+      display: none; /* Oculto hasta que se use */
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      font-size: 0.9rem;
+      opacity: 0.85;
+    }
+  </style>
+</head>
+
+<body class="{% if current_user.is_authenticated and current_user.theme_color %}{{ current_user.theme_color }}{% else %}dark{% endif %}">
+  <nav>
+    <div class="logo">✨ Tell It</div>
+
+    <div>
+      <a href="{{ url_for('index') }}" title="Inicio">🏠</a>
+      <a href="{{ url_for('songs') }}" title="Música">🎵</a>
+      <a href="{{ url_for('photos') }}" title="Fotos">📸</a>
+      <a href="{{ url_for('descriptions') }}" title="Descripciones">💬</a>
+      <a href="{{ url_for('public_clubs') }}" title="Clubs">🏛️</a>
+      <button id="theme-toggle" title="Cambiar tema">🌓</button>
+    </div>
+
+    {% if current_user.is_authenticated %}
+    <div class="notification-menu">
+      <div class="notification-icon" id="notifIcon" title="Notificaciones">🔔
+        <span id="notifCount" class="notif-count">0</span>
+      </div>
+      <div id="notifDropdown" class="notif-dropdown">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong>🔔 Notificaciones recientes</strong>
+          <button id="markAllBtn"
+                  style="background:none; border:none; color:#7b9eff; cursor:pointer; font-size:0.8em;">
+            🧹 Marcar todas como leídas
+          </button>
+        </div>
+        <ul id="notifList">
+          <li style="opacity:0.6;">Sin notificaciones aún.</li>
+        </ul>
+      </div>
+    </div>
+    {% endif %}
+
+    <div style="display:flex; align-items:center; gap:12px;">
+      <form class="search-box" action="{{ url_for('search_users') }}" method="GET">
+        <input type="text" name="q" placeholder="Buscar usuarios...">
+        <button type="submit">🔍</button>
+      </form>
+
+      {% if current_user.is_authenticated %}
+        <a href="{{ url_for('profile') }}" title="Perfil">👤</a>
+      {% else %}
+        <a href="{{ url_for('login') }}" title="Iniciar sesión">🔑</a>
+      {% endif %}
+    </div>
+  </nav>
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- 🌈 BLOQUE DE PUBLICIDAD -->
+  <div class="ad-banner">
+    <div class="ad-content">
+      <h3>🌈 <strong>Anuncio de Ejemplo</strong></h3>
+      <p>¡Promociona tu marca aquí! — Este espacio es perfecto para futuros patrocinadores o campañas especiales.</p>
+      <button id="infoBtn" class="ad-button">Más información</button>
+    </div>
+  </div>
+
+  <!-- 🪩 MODAL DE INFORMACIÓN -->
+  <div id="infoModal" class="modal">
+    <div class="modal-content">
+      <span id="closeModal" class="close">&times;</span>
+
+      <!-- Imagen del patrocinador -->
+      <div class="modal-image-wrapper">
+        <img src="{{ url_for('static', filename='uploads/sample_ad.jpg') }}" alt="Patrocinador de ejemplo" class="modal-image">
+        <div class="image-glow"></div>
+      </div>
+
+      <h2>🤝 Oportunidades de Colaboración</h2>
+      <p>¿Quieres que tu marca aparezca aquí o colaborar con <strong>Tell It</strong>?</p>
+      <p>Contáctanos para más información sobre campañas publicitarias y patrocinios 💬</p>
+      <a href="{{ url_for('profile') }}#feedback" class="modal-btn">📩 Enviar sugerencia</a>
+
+  </div>
+
+  <footer>
+    <p>TellIt © {{ current_year }} 2025  </p>
+  </footer>
+
+  <!-- ⚙️ SCRIPT DEL MODAL -->
+  <script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const modal = document.getElementById("infoModal");
+    const openBtn = document.getElementById("infoBtn");
+    const closeBtn = document.getElementById("closeModal");
+
+    if (openBtn) openBtn.onclick = () => modal.style.display = "flex";
+    if (closeBtn) closeBtn.onclick = () => modal.style.display = "none";
+
+    window.onclick = (e) => {
+      if (e.target === modal) modal.style.display = "none";
+    };
+  });
+  </script>
+    <script>
+document.addEventListener("DOMContentLoaded", () => {
+  // desplazamiento suave cuando hay un ancla con #
+  if (window.location.hash) {
+    const element = document.querySelector(window.location.hash);
+    if (element) {
+      setTimeout(() => element.scrollIntoView({ behavior: "smooth" }), 300);
+    }
+  }
+});
+</script>
+
+  </body>
+</html>
+
+  <footer>
+    <p>TellIt © {{ current_year }} H </p>
+  </footer>

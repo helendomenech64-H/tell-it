@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="max-width:720px;margin:28px auto;padding:18px;background:#fff;border-radius:12px;">
+  <h2>Editar Club — {{ club.name }}</h2>
+  <form method="POST">
+    <label>Nombre</label><br>
+    <input type="text" name="name" value="{{ club.name }}" required><br><br>
+
+    <label>Descripción</label><br>
+    <textarea name="description" rows="4" style="width:100%;">{{ club.description }}</textarea><br><br>
+
+    <label><input type="checkbox" name="is_public" {% if club.is_public %}checked{% endif %}> Público</label><br><br>
+
+    <button type="submit" style="background:#7b2ff7;color:#fff;padding:8px 12px;border:none;border-radius:8px;">Guardar</button>
+    <a href="{{ url_for('admin_panel') }}" style="margin-left:12px;">Cancelar</a>
+  </form>
+</div>
+{% endblock %}
